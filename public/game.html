@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 1rem;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .game-header {
+            margin-bottom: 2rem;
+        }
+
+        .game-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .player-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .current-turn {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+        }
+
+        .game-status {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            min-height: 1.5rem;
+        }
+
+        .waiting {
+            color: #ffd54f;
+        }
+
+        .playing {
+            color: #4caf50;
+        }
+
+        .finished {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 2rem auto;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .cell:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .cell.x {
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.o {
+            color: #4ecdc4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .share-section {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .share-url {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            margin: 0.5rem 0;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            color: #ffcdd2;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4caf50;
+            color: #c8e6c9;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .emoji-selector {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .emoji-selector h3 {
+            color: #fff;
+            margin: 0 0 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.5rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .emoji-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .emoji-btn:active {
+            transform: scale(0.95);
+        }
+
+        .emoji-btn:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .emoji-btn:disabled:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: none;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 1rem;
+            }
+            
+            .game-title {
+                font-size: 1.5rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .cell {
+                font-size: 1.5rem;
+                min-height: 60px;
+            }
+            
+            .game-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .emoji-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .emoji-btn {
+                font-size: 1.2rem;
+                padding: 0.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">🎮 Tic Tac Toe</h1>
+            <div class="game-info">
+                <div class="player-info" id="player-x-info">Player X: Waiting...</div>
+                <div class="player-info" id="player-o-info">Player O: Waiting...</div>
+            </div>
+            <div class="game-status" id="game-status">Loading...</div>
+        </div>
+
+        <div id="emoji-selector" class="emoji-selector" style="display: none;">
+            <h3>Choose your game piece:</h3>
+            <div class="emoji-grid">
+                <button class="emoji-btn" data-emoji="😀">😀</button>
+                <button class="emoji-btn" data-emoji="😎">😎</button>
+                <button class="emoji-btn" data-emoji="🤖">🤖</button>
+                <button class="emoji-btn" data-emoji="👾">👾</button>
+                <button class="emoji-btn" data-emoji="🎮">🎮</button>
+                <button class="emoji-btn" data-emoji="⚡">⚡</button>
+                <button class="emoji-btn" data-emoji="🔥">🔥</button>
+                <button class="emoji-btn" data-emoji="⭐">⭐</button>
+                <button class="emoji-btn" data-emoji="💎">💎</button>
+                <button class="emoji-btn" data-emoji="🚀">🚀</button>
+                <button class="emoji-btn" data-emoji="🎯">🎯</button>
+                <button class="emoji-btn" data-emoji="🏆">🏆</button>
+                <button class="emoji-btn" data-emoji="🎪">🎪</button>
+                <button class="emoji-btn" data-emoji="🎨">🎨</button>
+                <button class="emoji-btn" data-emoji="🌟">🌟</button>
+                <button class="emoji-btn" data-emoji="💫">💫</button>
+            </div>
+        </div>
+
+        <div class="game-board" id="game-board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <div class="game-actions">
+            <button class="btn" id="restart-btn" onclick="restartGame()">New Game</button>
+            <a href="/" class="btn btn-secondary">Home</a>
+        </div>
+
+        <div class="share-section">
+            <h3>Share this game:</h3>
+            <div class="share-url" id="share-url"></div>
+            <button class="btn copy-btn" onclick="copyGameUrl()">Copy URL</button>
+        </div>
+
+        <div id="message-container"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const gameId = window.location.pathname.split('/')[2];
+        const cells = document.querySelectorAll('.cell');
+        const gameStatus = document.getElementById('game-status');
+        const playerXInfo = document.getElementById('player-x-info');
+        const playerOInfo = document.getElementById('player-o-info');
+        const shareUrl = document.getElementById('share-url');
+        const messageContainer = document.getElementById('message-container');
+        const emojiSelector = document.getElementById('emoji-selector');
+
+        let currentGame = null;
+        let mySymbol = null;
+        let myPlayerId = null;
+        let myEmoji = null;
+
+        // Get or create player ID for persistence
+        function getOrCreatePlayerId() {
+            // Check URL for creator parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const creatorId = urlParams.get('creator');
+            
+            if (creatorId) {
+                // This is the game creator
+                localStorage.setItem(`tic-tac-toe-player-${gameId}`, creatorId);
+                return creatorId;
+            }
+            
+            // Check localStorage for existing player ID for this game
+            const storedPlayerId = localStorage.getItem(`tic-tac-toe-player-${gameId}`);
+            if (storedPlayerId) {
+                return storedPlayerId;
+            }
+            
+            // Generate new player ID for new players
+            const newPlayerId = generateUUID();
+            localStorage.setItem(`tic-tac-toe-player-${gameId}`, newPlayerId);
+            return newPlayerId;
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Get player ID
+        myPlayerId = getOrCreatePlayerId();
+
+        // Set share URL (remove creator parameter for sharing)
+        const cleanUrl = window.location.origin + window.location.pathname;
+        shareUrl.textContent = cleanUrl;
+
+        // Join the game room with player ID
+        socket.emit('join-game', { gameId, playerId: myPlayerId });
+
+        // Add emoji selection event listeners
+        document.querySelectorAll('.emoji-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const emoji = btn.dataset.emoji;
+                selectEmoji(emoji);
+            });
+        });
+
+        // Handle game state updates
+        socket.on('game-state', (gameRoom) => {
+            currentGame = gameRoom;
+            updateGameDisplay();
+        });
+
+        // Handle player joined
+        socket.on('player-joined', (data) => {
+            if (data.playerId !== myPlayerId) {
+                showMessage(`Player ${data.playerSymbol} joined the game!`, 'success');
+            }
+        });
+
+        // Handle player reconnected
+        socket.on('player-reconnected', (data) => {
+            mySymbol = data.symbol;
+            showMessage(`Welcome back! You are Player ${data.symbol}`, 'success');
+        });
+
+        // Handle player disconnected
+        socket.on('player-disconnected', (data) => {
+            if (data.isTemporary) {
+                showMessage(`Player ${data.symbol} disconnected but may return...`, 'error');
+            }
+        });
+
+        // Handle player left
+        socket.on('player-left', () => {
+            showMessage('Your opponent left the game. Waiting for a new player...', 'error');
+        });
+
+        // Handle emoji selected
+        socket.on('emoji-selected', (data) => {
+            if (data.playerId === myPlayerId) {
+                myEmoji = data.emoji;
+                showMessage(`You selected ${data.emoji} as your game piece!`, 'success');
+                emojiSelector.style.display = 'none';
+            } else {
+                showMessage(`Opponent selected ${data.emoji} as their game piece!`, 'success');
+                // Update emoji selector to disable the newly taken emoji
+                updateEmojiSelector();
+            }
+        });
+
+        // Handle errors
+        socket.on('error', (message) => {
+            showMessage(message, 'error');
+        });
+
+        // Add click listeners to cells
+        cells.forEach((cell, index) => {
+            cell.addEventListener('click', () => {
+                if (currentGame && currentGame.gameStatus === 'playing' && 
+                    currentGame.board[index] === null && 
+                    mySymbol === currentGame.currentPlayer) {
+                    socket.emit('make-move', { gameId, position: index });
+                }
+            });
+        });
+
+        function selectEmoji(emoji) {
+            myEmoji = emoji;
+            socket.emit('select-emoji', { gameId, emoji });
+        }
+
+        function updateEmojiSelector() {
+            if (!currentGame) return;
+            
+            // Get all taken emojis
+            const takenEmojis = currentGame.players
+                .filter(p => p.emoji)
+                .map(p => p.emoji);
+            
+            // Update emoji buttons
+            document.querySelectorAll('.emoji-btn').forEach(btn => {
+                const emoji = btn.dataset.emoji;
+                const isTaken = takenEmojis.includes(emoji);
+                btn.disabled = isTaken;
+                
+                if (isTaken) {
+                    btn.title = 'This emoji is already taken';
+                } else {
+                    btn.title = 'Click to select this emoji';
+                }
+            });
+        }
+
+        function updateGameDisplay() {
+            if (!currentGame) return;
+
+            // Find my symbol using player ID
+            const myPlayer = currentGame.players.find(p => p.playerId === myPlayerId);
+            mySymbol = myPlayer ? myPlayer.symbol : null;
+            
+            // Show emoji selector if I'm in the game but haven't selected an emoji yet
+            if (myPlayer && !myPlayer.emoji && !myEmoji) {
+                emojiSelector.style.display = 'block';
+                updateEmojiSelector(); // Update available emojis
+            } else if (myPlayer && myPlayer.emoji) {
+                myEmoji = myPlayer.emoji;
+                emojiSelector.style.display = 'none';
+            }
+
+            // Update player info
+            const playerX = currentGame.players.find(p => p.symbol === 'X');
+            const playerO = currentGame.players.find(p => p.symbol === 'O');
+
+            // Show player info with connection status and emojis
+            if (playerX) {
+                const isMe = playerX.playerId === myPlayerId;
+                const isConnected = playerX.socketId !== null;
+                let status = isMe ? 'You' : 'Opponent';
+                if (!isConnected) status += ' (disconnected)';
+                const emoji = playerX.emoji ? `${playerX.emoji} ` : 'X ';
+                playerXInfo.textContent = `Player ${emoji}: ${status}`;
+            } else {
+                playerXInfo.textContent = 'Player X: Waiting...';
+            }
+            
+            if (playerO) {
+                const isMe = playerO.playerId === myPlayerId;
+                const isConnected = playerO.socketId !== null;
+                let status = isMe ? 'You' : 'Opponent';
+                if (!isConnected) status += ' (disconnected)';
+                const emoji = playerO.emoji ? `${playerO.emoji} ` : 'O ';
+                playerOInfo.textContent = `Player ${emoji}: ${status}`;
+            } else {
+                playerOInfo.textContent = 'Player O: Waiting...';
+            }
+
+            // Highlight current turn
+            playerXInfo.classList.toggle('current-turn', currentGame.currentPlayer === 'X' && currentGame.gameStatus === 'playing');
+            playerOInfo.classList.toggle('current-turn', currentGame.currentPlayer === 'O' && currentGame.gameStatus === 'playing');
+
+            // Update game status
+            let statusText = '';
+            let statusClass = '';
+
+            switch (currentGame.gameStatus) {
+                case 'waiting':
+                    statusText = 'Waiting for opponent...';
+                    statusClass = 'waiting';
+                    break;
+                case 'playing':
+                    if (mySymbol === currentGame.currentPlayer) {
+                        statusText = 'Your turn!';
+                    } else {
+                        statusText = `Opponent's turn (${currentGame.currentPlayer})`;
+                    }
+                    statusClass = 'playing';
+                    break;
+                case 'finished':
+                    if (currentGame.winner === 'tie') {
+                        statusText = "It's a tie!";
+                    } else if (currentGame.winner === mySymbol) {
+                        statusText = 'You won! 🎉';
+                    } else {
+                        statusText = `Player ${currentGame.winner} wins!`;
+                    }
+                    statusClass = 'finished';
+                    break;
+            }
+
+            gameStatus.textContent = statusText;
+            gameStatus.className = `game-status ${statusClass}`;
+
+            // Update board
+            cells.forEach((cell, index) => {
+                const value = currentGame.board[index];
+                if (value) {
+                    // Find the player who made this move and show their emoji
+                    const player = currentGame.players.find(p => p.symbol === value);
+                    cell.textContent = player && player.emoji ? player.emoji : value;
+                } else {
+                    cell.textContent = '';
+                }
+                cell.className = `cell ${value ? value.toLowerCase() : ''}`;
+                
+                // Disable cells based on game state
+                const canPlay = currentGame.gameStatus === 'playing' && 
+                               value === null && 
+                               mySymbol === currentGame.currentPlayer;
+                cell.disabled = !canPlay;
+            });
+        }
+
+        function restartGame() {
+            socket.emit('restart-game', gameId);
+        }
+
+        function copyGameUrl() {
+            // Always copy the clean URL without creator parameter
+            const cleanUrl = window.location.origin + window.location.pathname;
+            navigator.clipboard.writeText(cleanUrl).then(() => {
+                showMessage('Game URL copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = cleanUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showMessage('Game URL copied to clipboard!', 'success');
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${type}-message`;
+            messageDiv.textContent = message;
+            
+            messageContainer.innerHTML = '';
+            messageContainer.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
